@@ -1,0 +1,21 @@
+{% if page_ctx and page_ctx.total_pages > 1 %}
+<div class="pagination">
+  <a class="{{ 'disabled' if not page_ctx.has_prev }}" href="{{ page_ctx.base_url }}{{ page_ctx.sep }}page={{ page_ctx.page - 1 }}&limit={{ page_ctx.limit }}">上一页</a>
+  {% for p in page_ctx.page_items %}
+    {% if p is none %}
+      <span class="disabled">…</span>
+    {% elif p == page_ctx.page %}
+      <span class="current">{{ p }}</span>
+    {% else %}
+      <a href="{{ page_ctx.base_url }}{{ page_ctx.sep }}page={{ p }}&limit={{ page_ctx.limit }}">{{ p }}</a>
+    {% endif %}
+  {% endfor %}
+  <a class="{{ 'disabled' if not page_ctx.has_next }}" href="{{ page_ctx.base_url }}{{ page_ctx.sep }}page={{ page_ctx.page + 1 }}&limit={{ page_ctx.limit }}">下一页</a>
+  <select onchange="location.href='{{ page_ctx.base_url }}{{ page_ctx.sep }}page=1&limit='+this.value">
+    {% for l in [10,20,50] %}
+      <option value="{{ l }}" {{ 'selected' if l == page_ctx.limit }}>{{ l }} 条/页</option>
+    {% endfor %}
+  </select>
+  <span class="total">共 {{ page_ctx.total }} 条</span>
+</div>
+{% endif %}

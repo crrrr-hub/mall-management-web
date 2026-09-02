@@ -1,0 +1,53 @@
+{% extends "layout/base.html" %}
+{% block title %}管理员管理 - {{ app_name }}{% endblock %}
+{% block crumb %}管理员管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left">
+        <form method="get" action="/manager">
+          <input class="input" style="width:220px" type="text" name="kw" value="{{ keyword }}" placeholder="搜索用户名 / 手机号">
+          <button class="btn outline" type="submit">搜索</button>
+          <a class="btn outline" href="/manager?limit={{ page_ctx.limit }}">重置</a>
+        </form>
+      </div>
+      {% if has_perm('manager/add') %}
+        <a class="btn primary" href="/manager/add">新增管理员</a>
+      {% endif %}
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th><th>用户名</th><th>手机号</th><th>邮箱</th><th>角色</th><th>状态</th><th>添加时间</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.username }}{% if r.is_super %}<span class="tag warning" style="margin-left:6px">超管</span>{% endif %}</td>
+            <td>{{ r.mobile }}</td>
+            <td class="ellipsis">{{ r.email }}</td>
+            <td>{{ r.role_title or '-' }}</td>
+            <td>
+              {% if r.status %}<span class="tag success">启用</span>
+              {% else %}<span class="tag gray">禁用</span>{% endif %}
+            </td>
+            <td>{{ fmt_time(r.add_time) }}</td>
+            <td>
+              {% if has_perm('manager/edit') %}<a class="btn outline sm" href="/manager/edit?id={{ r.id }}">编辑</a>{% endif %}
+              {% if has_perm('manager/doEdit') and not r.is_super %}<button class="btn outline sm" onclick="common.confirmAction('确认{{ '禁用' if r.status else '启用' }}该管理员？','/manager/status',{id:{{ r.id }}});">{{ '禁用' if r.status else '启用' }}</button>{% endif %}
+              {% if has_perm('manager/delete') and not r.is_super %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该管理员？该操作不可恢复。','/manager/delete',{id:{{ r.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

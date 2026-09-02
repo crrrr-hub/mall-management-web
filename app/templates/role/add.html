@@ -1,0 +1,9 @@
+{% extends "layout/base.html" %}
+{% block title %}新增角色 - {{ app_name }}{% endblock %}
+{% block crumb %}角色管理 / 新增{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+  <h2 class="page-title">新增角色</h2>
+  {% include "role/_form.html" %}
+</div></div>
+{% endblock %}

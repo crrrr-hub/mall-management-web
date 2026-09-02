@@ -1,0 +1,48 @@
+{% extends "layout/base.html" %}
+{% block title %}用户详情 - {{ app_name }}{% endblock %}
+{% block crumb %}前台用户 / 详情{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+  <h2 class="page-title">用户详情 #{{ u.id }}（{{ u.phone_masked }}）</h2>
+  <div class="form-row"><label>昵称</label><div>{{ u.nickname }}</div></div>
+  <div class="form-row"><label>邮箱</label><div>{{ u.email or '-' }}</div></div>
+  <div class="form-row"><label>状态</label><div>{% if u.status %}<span class="tag success">正常</span>{% else %}<span class="tag gray">禁用</span>{% endif %}</div></div>
+  <div class="form-row"><label>注册时间</label><div>{{ fmt_time(u.reg_time) }}</div></div>
+  <div class="form-row"><label>最近登录</label><div>{{ fmt_time(u.last_login_time) }}</div></div>
+  <div class="form-row"><label>订单数</label><div>{{ u.order_count }}</div></div>
+  <div class="form-row"><label>消费总额</label><div>¥{{ '%.2f'|format(u.spend) }}</div></div>
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h2 class="page-title">收货地址（只读）</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>姓名</th><th>手机号</th><th>地区</th><th>详细地址</th><th>标签</th><th>默认</th></tr></thead>
+      <tbody>
+        {% for a in u.addresses %}
+        <tr>
+          <td>{{ a.name }}</td>
+          <td>{{ a.phone }}</td>
+          <td>{{ a.region }}</td>
+          <td class="ellipsis">{{ a.detail }}</td>
+          <td>{% if a.tag %}<span class="tag info">{{ a.tag }}</span>{% else %}-{% endif %}</td>
+          <td>{% if a.is_default %}<span class="tag success">默认</span>{% else %}-{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not u.addresses %}<div class="empty">无收货地址</div>{% endif %}
+  </div>
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h2 class="page-title">订单统计</h2>
+  <div class="stat-grid">
+    {% for d in u.order_status_dist %}
+    <div class="card stat-card"><div class="label">{{ {1:'待支付',2:'已支付',3:'已发货',4:'已完成',5:'已取消',6:'退款中',7:'已退款'}[d.status] }}</div><div class="num">{{ d.n }}</div></div>
+    {% endfor %}
+    {% if not u.order_status_dist %}<div class="empty">尚无订单</div>{% endif %}
+  </div>
+  <div class="form-actions" style="padding-left:0"><a class="btn outline" href="/user">返回</a></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "layout/base.html" %}
+{% block title %}角色管理 - {{ app_name }}{% endblock %}
+{% block crumb %}角色管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left"></div>
+      {% if has_perm('role/add') %}<a class="btn primary" href="/role/add">新增角色</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>ID</th><th>名称</th><th>描述</th><th>数据权限</th><th>状态</th><th>管理员数</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.title }}{% if r.id == 9 %}<span class="tag warning" style="margin-left:6px">内置</span>{% endif %}</td>
+            <td class="ellipsis">{{ r.description }}</td>
+            <td><span class="tag {{ 'info' if r.data_scope == 1 else 'success' }}">{{ '本部门' if r.data_scope == 1 else '全部' }}</span></td>
+            <td>{% if r.status %}<span class="tag success">启用</span>{% else %}<span class="tag gray">禁用</span>{% endif %}</td>
+            <td>{{ r.manager_count }}</td>
+            <td>{{ fmt_time(r.add_time) }}</td>
+            <td>
+              {% if has_perm('role/edit') %}<a class="btn outline sm" href="/role/edit?id={{ r.id }}">编辑</a>{% endif %}
+              {% if has_perm('role/auth') %}<a class="btn outline sm" href="/role/auth?id={{ r.id }}">授权</a>{% endif %}
+              {% if has_perm('role/delete') and r.id != 9 %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该角色？','/role/delete',{id:{{ r.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

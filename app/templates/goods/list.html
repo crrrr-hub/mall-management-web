@@ -1,0 +1,98 @@
+{% extends "layout/base.html" %}
+{% block title %}商品管理 - {{ app_name }}{% endblock %}
+{% block crumb %}商品管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left">
+        <form method="get" action="/goods">
+          <input class="input" style="width:200px" name="kw" value="{{ keyword }}" placeholder="搜索商品名称">
+          <div class="cat-dd" id="cat-dd">
+            <input type="hidden" name="cate_id" id="cate_id" value="{{ cate_id }}">
+            <button type="button" class="select cat-dd-btn" id="cat-dd-btn" style="width:170px">
+              {{ selected_path or '全部分类' }}
+            </button>
+            <div class="cat-dd-menu" id="cat-dd-menu" style="display:none">
+              <div class="cat-opt" data-cate="0" data-path="全部分类">全部分类</div>
+              {% for root in cat_tree %}
+                <div class="cat-root">
+                  <div class="cat-opt cat-root-opt" data-cate="{{ root.id }}" data-path="{{ root.path }}">{{ root.path }}</div>
+                  {% if root.children %}
+                  <div class="cat-children">
+                    {% for child in root.children %}
+                    <div class="cat-opt cat-child-opt" data-cate="{{ child.id }}" data-path="{{ child.path }}">{{ child.title }}</div>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+          <select class="select" style="width:120px" name="status">
+            <option value="">全部状态</option>
+            <option value="1" {{ 'selected' if status == '1' }}>上架</option>
+            <option value="0" {{ 'selected' if status == '0' }}>下架</option>
+          </select>
+          <button class="btn outline" type="submit">搜索</button>
+          <a class="btn outline" href="/goods?limit={{ page_ctx.limit }}">重置</a>
+        </form>
+      </div>
+      {% if has_perm('goods/add') %}<a class="btn primary" href="/goods/add">新增商品</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>ID</th><th>主图</th><th>名称</th><th>分类</th><th>价格</th><th>原价</th><th>库存</th><th>销量</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for g in rows %}
+          <tr>
+            <td>{{ g.id }}</td>
+            <td>{% if g.goods_img %}<img class="thumb" src="{{ g.goods_img }}" onclick="common.previewImage('{{ g.goods_img }}')">{% else %}-{% endif %}</td>
+            <td class="ellipsis">{{ g.title }}{% if g.is_new %}<span class="tag info" style="margin-left:4px">新品</span>{% endif %}{% if g.is_recommend %}<span class="tag warning" style="margin-left:4px">推荐</span>{% endif %}</td>
+            <td class="ellipsis">{{ cat_path.get(g.cate_id, g.cate_title or '未分类') }}</td>
+            <td>¥{{ g.price }}</td>
+            <td>¥{{ g.original_price }}</td>
+            <td>{{ g.stock }}</td>
+            <td>{{ g.sales }}</td>
+            <td>{% if g.status %}<span class="tag success">上架</span>{% else %}<span class="tag gray">下架</span>{% endif %}</td>
+            <td>{{ fmt_time(g.add_time) }}</td>
+            <td>
+              {% if has_perm('goods/edit') %}<a class="btn outline sm" href="/goods/edit?id={{ g.id }}">编辑</a>{% endif %}
+              {% if has_perm('goods/status') %}<button class="btn outline sm" onclick="common.confirmAction('确认{{ '下架' if g.status else '上架' }}？','/goods/status',{id:{{ g.id }}});">{{ '下架' if g.status else '上架' }}</button>{% endif %}
+              {% if has_perm('goods/stock') %}<button class="btn outline sm" onclick="common.confirmAction('确认库存 +10？','/goods/stock',{id:{{ g.id }},delta:10});">+库存</button>{% endif %}
+              {% if has_perm('goods/delete') %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该商品？','/goods/delete',{id:{{ g.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var dd = document.getElementById('cat-dd');
+    var btn = document.getElementById('cat-dd-btn');
+    var menu = document.getElementById('cat-dd-menu');
+    var hidden = document.getElementById('cate_id');
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    });
+    menu.querySelectorAll('.cat-opt').forEach(function (opt) {
+      opt.addEventListener('click', function (e) {
+        e.stopPropagation();
+        hidden.value = opt.dataset.cate;
+        btn.textContent = opt.dataset.path;
+        menu.style.display = 'none';
+        btn.closest('form').submit();
+      });
+    });
+    document.addEventListener('click', function () { menu.style.display = 'none'; });
+  })();
+</script>
+{% endblock %}

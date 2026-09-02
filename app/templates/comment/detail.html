@@ -1,0 +1,23 @@
+{% extends "layout/base.html" %}
+{% block title %}评价详情 - {{ app_name }}{% endblock %}
+{% block crumb %}商品评价 / 详情{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+  <h2 class="page-title">评价详情 #{{ row.id }}</h2>
+  <div class="form-row"><label>商品</label><div>{{ row.goods_title or '-' }}</div></div>
+  <div class="form-row"><label>用户</label><div>{{ row.phone_masked }}（{{ row.nickname }}）</div></div>
+  <div class="form-row"><label>评分</label><div>{{ '★' * row.score }} <span style="color:var(--color-text-sub);font-size:12px">{{ row.score }} 分</span></div></div>
+  <div class="form-row"><label>内容</label><div>{{ row.content }}</div></div>
+  <div class="form-row"><label>状态</label><div>{% if row.status %}<span class="tag success">显示</span>{% else %}<span class="tag gray">隐藏</span>{% endif %}</div></div>
+  <div class="form-row"><label>时间</label><div>{{ fmt_time(row.add_time) }}</div></div>
+  <div class="form-row"><label>商家回复</label>
+    <div>
+      <form method="post" action="/comment/reply?id={{ row.id }}">
+        <textarea class="textarea" name="content" placeholder="填写回复内容">{{ row.reply }}</textarea>
+        <div style="margin-top:8px"><button class="btn primary" type="submit">保存回复</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="form-actions" style="padding-left:0"><a class="btn outline" href="/comment">返回</a></div>
+</div></div>
+{% endblock %}

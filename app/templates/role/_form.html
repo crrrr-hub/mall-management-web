@@ -1,0 +1,28 @@
+<form method="post" action="{{ '/role/doEdit?id=' ~ form.id if form.id else '/role/doAdd' }}">
+  <div class="form-row">
+    <label class="required" for="title">角色名称</label>
+    <div><input class="input {{ 'error' if errors.title }}" id="title" name="title" value="{{ form.title }}">{% if errors.title %}<div class="field-error">{{ errors.title }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label for="description" style="padding-top:8px">描述</label>
+    <div><input class="input" id="description" name="description" value="{{ form.description }}"></div>
+  </div>
+  <div class="form-row">
+    <label class="required" for="data_scope">数据权限</label>
+    <div>
+      <label><input class="input" type="radio" name="data_scope" value="1" {{ 'checked' if (form.data_scope | default(2)) == 1 }}> 本部门</label>
+      <label style="margin-left:16px"><input class="input" type="radio" name="data_scope" value="2" {{ 'checked' if (form.data_scope | default(2)) == 2 }}> 全部</label>
+    </div>
+  </div>
+  <div class="form-row">
+    <label for="status">状态</label>
+    <div>
+      <label><input class="input" type="radio" name="status" value="1" {{ 'checked' if (form.status | default(1)) != 0 }}> 启用</label>
+      <label style="margin-left:16px"><input class="input" type="radio" name="status" value="0" {{ 'checked' if (form.status | default(1)) == 0 }}> 禁用</label>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn primary" type="submit">保存</button>
+    <a class="btn outline" href="/role">返回</a>
+  </div>
+</form>

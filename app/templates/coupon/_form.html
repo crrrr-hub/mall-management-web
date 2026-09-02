@@ -1,0 +1,60 @@
+<form method="post" action="{{ '/coupon/doEdit?id=' ~ form.id if form.id else '/coupon/doAdd' }}">
+  <div class="form-row">
+    <label class="required" for="title">名称</label>
+    <div><input class="input {{ 'error' if errors.title }}" id="title" name="title" value="{{ form.title }}">{% if errors.title %}<div class="field-error">{{ errors.title }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label class="required" for="coupon_type">类型</label>
+    <div>
+      <select class="select" id="coupon_type" name="coupon_type">
+        <option value="1" {{ 'selected' if (form.coupon_type | default(1)) == 1 }}>满减券</option>
+        <option value="2" {{ 'selected' if (form.coupon_type | default(1)) == 2 }}>折扣券</option>
+      </select>
+      {% if errors.coupon_type %}<div class="field-error">{{ errors.coupon_type }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="form-row" id="row-amount">
+    <label for="amount">面额</label>
+    <div><input class="input" type="number" step="0.01" id="amount" name="amount" value="{{ form.amount }}">{% if errors.amount %}<div class="field-error">{{ errors.amount }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row" id="row-discount" style="display:none">
+    <label for="discount">折扣（0~1）</label>
+    <div><input class="input" type="number" step="0.01" id="discount" name="discount" value="{{ form.discount }}">{% if errors.discount %}<div class="field-error">{{ errors.discount }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label for="min_amount">使用门槛</label>
+    <div><input class="input" type="number" step="0.01" id="min_amount" name="min_amount" value="{{ form.min_amount }}"></div>
+  </div>
+  <div class="form-row">
+    <label class="required" for="total">发放总量</label>
+    <div><input class="input" type="number" id="total" name="total" value="{{ form.total }}">{% if errors.total %}<div class="field-error">{{ errors.total }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label for="start_time">生效时间</label>
+    <div><input class="input" type="date" id="start_time" name="start_time" value="{{ form.start_time or '' }}"></div>
+  </div>
+  <div class="form-row">
+    <label for="end_time">失效时间</label>
+    <div><input class="input" type="date" id="end_time" name="end_time" value="{{ form.end_time or '' }}"></div>
+  </div>
+  <div class="form-row">
+    <label for="status">状态</label>
+    <div>
+      <label><input class="input" type="radio" name="status" value="1" {{ 'checked' if (form.status | default(1)) != 0 }}> 启用</label>
+      <label style="margin-left:16px"><input class="input" type="radio" name="status" value="0" {{ 'checked' if (form.status | default(1)) == 0 }}> 停用</label>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn primary" type="submit">保存</button>
+    <a class="btn outline" href="/coupon">返回</a>
+  </div>
+</form>
+<script>
+  document.getElementById('coupon_type').addEventListener('change', function(){ toggle(); });
+  function toggle(){
+    var t = document.getElementById('coupon_type').value;
+    document.getElementById('row-amount').style.display = t === '1' ? '' : 'none';
+    document.getElementById('row-discount').style.display = t === '2' ? '' : 'none';
+  }
+  toggle();
+</script>

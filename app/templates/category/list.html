@@ -1,0 +1,49 @@
+{% extends "layout/base.html" %}
+{% block title %}商品分类 - {{ app_name }}{% endblock %}
+{% block crumb %}商品分类管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left"></div>
+      {% if has_perm('category/add') %}<a class="btn primary" href="/category/add">新增分类</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>ID</th><th>名称</th><th>父分类</th><th>商品数</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for root in tree %}
+          <tr>
+            <td>{{ root.id }}</td>
+            <td><strong>{{ root.title }}</strong></td>
+            <td>一级分类</td>
+            <td><a href="/goods?cate_id={{ root.id }}">{{ root.product_count }}</a></td>
+            <td><form method="post" action="/category/sort?id={{ root.id }}"><input class="input" style="width:70px" type="number" name="sort" value="{{ root.sort }}"><button class="btn outline sm" type="submit">排序</button></form></td>
+            <td>{% if root.status %}<span class="tag success">启用</span>{% else %}<span class="tag gray">禁用</span>{% endif %}</td>
+            <td>
+              {% if has_perm('category/edit') %}<a class="btn outline sm" href="/category/edit?id={{ root.id }}">编辑</a>{% endif %}
+              {% if has_perm('category/delete') %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该分类？','/category/delete',{id:{{ root.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% for child in root.children %}
+          <tr>
+            <td>{{ child.id }}</td>
+            <td class="tree-indent-1">{{ child.title }}</td>
+            <td>{{ root.title }}</td>
+            <td><a href="/goods?cate_id={{ child.id }}">{{ child.product_count }}</a></td>
+            <td><form method="post" action="/category/sort?id={{ child.id }}"><input class="input" style="width:70px" type="number" name="sort" value="{{ child.sort }}"><button class="btn outline sm" type="submit">排序</button></form></td>
+            <td>{% if child.status %}<span class="tag success">启用</span>{% else %}<span class="tag gray">禁用</span>{% endif %}</td>
+            <td>
+              {% if has_perm('category/edit') %}<a class="btn outline sm" href="/category/edit?id={{ child.id }}">编辑</a>{% endif %}
+              {% if has_perm('category/delete') %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该分类？','/category/delete',{id:{{ child.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not tree %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

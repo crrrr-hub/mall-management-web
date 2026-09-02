@@ -1,0 +1,48 @@
+{% extends "layout/base.html" %}
+{% block title %}数据统计 - {{ app_name }}{% endblock %}
+{% block crumb %}数据统计{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="card stat-card"><div class="label">今日订单</div><div class="num">{{ overview.today_orders }}</div></div>
+  <div class="card stat-card"><div class="label">今日销售额</div><div class="num">¥{{ '%.2f'|format(overview.today_sales) }}</div></div>
+  <div class="card stat-card"><div class="label">本月订单</div><div class="num">{{ overview.month_orders }}</div></div>
+  <div class="card stat-card"><div class="label">本月销售额</div><div class="num">¥{{ '%.2f'|format(overview.month_sales) }}</div></div>
+  <div class="card stat-card"><div class="label">累计订单</div><div class="num">{{ overview.total_orders }}</div></div>
+  <div class="card stat-card"><div class="label">累计销售额</div><div class="num">¥{{ '%.2f'|format(overview.total_sales) }}</div></div>
+  <div class="card stat-card"><div class="label">累计注册用户</div><div class="num">{{ overview.total_users }}</div></div>
+</div>
+
+<div class="card" style="margin-top:24px">
+  <div class="card-body">
+    <h3>近 7 日销售趋势</h3>
+    {% if chart.points %}
+    <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" style="width:100%;height:auto">
+      <polyline points="{{ chart.points }}" fill="none" stroke="#FF6900" stroke-width="2"/>
+      {% for d in sales_trend %}
+        <title>{{ d.date }} ¥{{ d.amount }}</title>
+      {% endfor %}
+      <line x1="{{ chart.pad }}" y1="{{ chart.height - chart.pad }}" x2="{{ chart.width - chart.pad }}" y2="{{ chart.height - chart.pad }}" stroke="#E5E6EB"/>
+    </svg>
+    <div style="display:flex;justify-content:space-between;color:var(--color-text-sub);font-size:12px">
+      {% for label in chart.labels %}<span>{{ label }}</span>{% endfor %}
+    </div>
+    {% else %}<div class="empty">暂无销售数据</div>{% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:24px">
+  <div class="card-body">
+    <h3>销售额（近 7 日，CSS 条形图）</h3>
+    {% set max_amt = chart.max_amount or 1 %}
+    <div class="bar-list">
+      {% for d in sales_trend %}
+      <div class="bar-item">
+        <span class="bar-label">{{ d.date }}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:{{ (d.amount / max_amt * 100) | round(1) }}%"></div></div>
+        <span class="bar-value">¥{{ d.amount }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

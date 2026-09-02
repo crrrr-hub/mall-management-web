@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.log
+logs/
+app/static/upload/*
+!app/static/upload/.gitkeep
+.env
+.venv/
+venv/
+*.pem
+_cookies*.txt

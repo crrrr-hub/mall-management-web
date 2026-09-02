@@ -1,0 +1,51 @@
+<form method="post" action="{{ '/access/doEdit?id=' ~ form.id if form.id else '/access/doAdd' }}">
+  <div class="form-row">
+    <label class="required" for="module_name">模块名称</label>
+    <div><input class="input {{ 'error' if errors.module_name }}" id="module_name" name="module_name" value="{{ form.module_name }}">{% if errors.module_name %}<div class="field-error">{{ errors.module_name }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label class="required" for="type">类型</label>
+    <div>
+      <select class="select" id="type" name="type">
+        <option value="1" {{ 'selected' if (form.type | default(3)) == 1 }}>模块（一级菜单）</option>
+        <option value="2" {{ 'selected' if (form.type | default(3)) == 2 }}>菜单（二级菜单）</option>
+        <option value="3" {{ 'selected' if (form.type | default(3)) == 3 }}>操作（按钮/接口）</option>
+      </select>
+      {% if errors.type %}<div class="field-error">{{ errors.type }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="form-row">
+    <label for="module_id">所属模块</label>
+    <div>
+      <select class="select" id="module_id" name="module_id">
+        <option value="0">— 无（模块类型） —</option>
+        {% for m in modules %}
+          <option value="{{ m.id }}" {{ 'selected' if form.module_id == m.id }}>{{ m.module_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <label for="action_name">动作名称</label>
+    <div><input class="input" id="action_name" name="action_name" value="{{ form.action_name }}">{% if errors.action_name %}<div class="field-error">{{ errors.action_name }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label for="url">URL</label>
+    <div><input class="input {{ 'error' if errors.url }}" id="url" name="url" value="{{ form.url }}" placeholder="如 goods/doAdd">{% if errors.url %}<div class="field-error">{{ errors.url }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label for="sort">排序</label>
+    <div><input class="input" type="number" id="sort" name="sort" value="{{ form.sort | default(100) }}"></div>
+  </div>
+  <div class="form-row">
+    <label for="status">状态</label>
+    <div>
+      <label><input class="input" type="radio" name="status" value="1" {{ 'checked' if (form.status | default(1)) != 0 }}> 启用</label>
+      <label style="margin-left:16px"><input class="input" type="radio" name="status" value="0" {{ 'checked' if (form.status | default(1)) == 0 }}> 禁用</label>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn primary" type="submit">保存</button>
+    <a class="btn outline" href="/access">返回</a>
+  </div>
+</form>

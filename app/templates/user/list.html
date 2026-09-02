@@ -1,0 +1,44 @@
+{% extends "layout/base.html" %}
+{% block title %}前台用户 - {{ app_name }}{% endblock %}
+{% block crumb %}前台用户管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left">
+        <form method="get" action="/user">
+          <input class="input" style="width:220px" name="kw" value="{{ keyword }}" placeholder="搜索手机号 / 昵称">
+          <button class="btn outline" type="submit">搜索</button>
+          <a class="btn outline" href="/user">重置</a>
+        </form>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>ID</th><th>手机号</th><th>昵称</th><th>状态</th><th>订单数</th><th>消费总额</th><th>注册时间</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.phone_masked }}</td>
+            <td>{{ r.nickname }}</td>
+            <td>{% if r.status %}<span class="tag success">正常</span>{% else %}<span class="tag gray">禁用</span>{% endif %}</td>
+            <td>{{ r.order_count }}</td>
+            <td>¥{{ '%.2f'|format(r.spend) }}</td>
+            <td>{{ fmt_time(r.reg_time) }}</td>
+            <td>
+              {% if has_perm('user/detail') %}<a class="btn outline sm" href="/user/detail?id={{ r.id }}">详情</a>{% endif %}
+              {% if has_perm('user/status') %}<button class="btn outline sm" onclick="common.confirmAction('确认{{ '禁用' if r.status else '启用' }}？','/user/status',{id:{{ r.id }}});">{{ '禁用' if r.status else '启用' }}</button>{% endif %}
+              {% if has_perm('user/resetPwd') %}<button class="btn outline sm" onclick="common.confirmAction('确认重置该用户密码为 123456？','/user/resetPwd',{id:{{ r.id }},__danger:false});">重置密码</button>{% endif %}
+              {% if has_perm('user/delete') %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该用户？','/user/delete',{id:{{ r.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

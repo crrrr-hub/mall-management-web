@@ -1,0 +1,39 @@
+{% extends "layout/base.html" %}
+{% block title %}优惠券 - {{ app_name }}{% endblock %}
+{% block crumb %}优惠券管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left"></div>
+      {% if has_perm('coupon/add') %}<a class="btn primary" href="/coupon/add">新增优惠券</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>ID</th><th>名称</th><th>类型</th><th>面额/折扣</th><th>门槛</th><th>发放/已用</th><th>有效期</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.title }}</td>
+            <td><span class="tag {{ 'warning' if r.coupon_type == 1 else 'info' }}">{{ '满减' if r.coupon_type == 1 else '折扣' }}</span></td>
+            <td>{{ ('¥' ~ r.amount) if r.coupon_type == 1 else (r.discount ~ ' 折') }}</td>
+            <td>¥{{ r.min_amount }}</td>
+            <td>{{ r.used }}/{{ r.total }}</td>
+            <td>{{ fmt_time(r.start_time) }} ~ {{ fmt_time(r.end_time) }}</td>
+            <td>{% if r.status %}<span class="tag success">启用</span>{% else %}<span class="tag gray">停用</span>{% endif %}</td>
+            <td>
+              {% if has_perm('coupon/edit') %}<a class="btn outline sm" href="/coupon/edit?id={{ r.id }}">编辑</a>{% endif %}
+              {% if has_perm('coupon/records') %}<a class="btn outline sm" href="/coupon/records?id={{ r.id }}">发放记录</a>{% endif %}
+              {% if has_perm('coupon/delete') %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该优惠券？','/coupon/delete',{id:{{ r.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

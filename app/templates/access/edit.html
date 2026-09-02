@@ -1,0 +1,12 @@
+{% extends "layout/base.html" %}
+{% block title %}编辑权限 - {{ app_name }}{% endblock %}
+{% block crumb %}权限管理 / 编辑{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+  <h2 class="page-title">编辑权限（{{ form.module_name }}）</h2>
+  {% if affected %}
+    <div class="flash warning" style="position:static;margin-bottom:16px">修改 URL 将影响以下角色：{{ affected | join('、') }}</div>
+  {% endif %}
+  {% include "access/_form.html" %}
+</div></div>
+{% endblock %}

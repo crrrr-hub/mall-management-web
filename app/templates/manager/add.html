@@ -1,0 +1,64 @@
+{% extends "layout/base.html" %}
+{% block title %}新增管理员 - {{ app_name }}{% endblock %}
+{% block crumb %}管理员管理 / 新增{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h2 class="page-title">新增管理员</h2>
+    <form method="post" action="/manager/doAdd">
+      {% set f = form %}
+      <div class="form-row">
+        <label class="required" for="username">用户名</label>
+        <div>
+          <input class="input {{ 'error' if errors.username }}" id="username" name="username" value="{{ f.username }}">
+          {% if errors.username %}<div class="field-error">{{ errors.username }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="required" for="password">密码</label>
+        <div>
+          <input class="input {{ 'error' if errors.password }}" type="password" id="password" name="password" placeholder="至少 6 位">
+          {% if errors.password %}<div class="field-error">{{ errors.password }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="required" for="mobile">手机号</label>
+        <div>
+          <input class="input {{ 'error' if errors.mobile }}" id="mobile" name="mobile" value="{{ f.mobile }}">
+          {% if errors.mobile %}<div class="field-error">{{ errors.mobile }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="required" for="email">邮箱</label>
+        <div>
+          <input class="input {{ 'error' if errors.email }}" id="email" name="email" value="{{ f.email }}">
+          {% if errors.email %}<div class="field-error">{{ errors.email }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="required" for="role_id">角色</label>
+        <div>
+          <select class="select" id="role_id" name="role_id">
+            <option value="">请选择</option>
+            {% for role in roles %}
+              <option value="{{ role.id }}" {{ 'selected' if f.role_id == role.id }}>{{ role.title }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.role_id %}<div class="field-error">{{ errors.role_id }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="status">状态</label>
+        <div>
+          <label><input class="input" type="radio" name="status" value="1" {{ 'checked' if f.status != 0 }}> 启用</label>
+          <label style="margin-left:16px"><input class="input" type="radio" name="status" value="0" {{ 'checked' if f.status == 0 }}> 禁用</label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn primary" type="submit">保存</button>
+        <a class="btn outline" href="/manager">返回</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

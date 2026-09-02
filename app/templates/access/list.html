@@ -1,0 +1,39 @@
+{% extends "layout/base.html" %}
+{% block title %}权限管理 - {{ app_name }}{% endblock %}
+{% block crumb %}权限管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left"></div>
+      {% if has_perm('access/add') %}<a class="btn primary" href="/access/add">新增权限</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>ID</th><th>模块/名称</th><th style="width:140px">类型</th><th>动作</th><th>URL</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>
+              <span class="{{ 'tree-indent-1' if r.depth == 1 }}">{{ r.module_name }}</span>
+              {% if r.type == 1 %}<span class="tag info" style="margin-left:6px">模块</span>{% endif %}
+            </td>
+            <td><span class="tag {{ 'info' if r.type==1 else ('warning' if r.type==2 else 'success') }}">{{ {1:'模块',2:'菜单',3:'操作'}[r.type] }}</span></td>
+            <td>{{ r.action_name }}</td>
+            <td class="ellipsis">{{ r.url or '-' }}</td>
+            <td>{{ r.sort }}</td>
+            <td>{% if r.status %}<span class="tag success">启用</span>{% else %}<span class="tag gray">禁用</span>{% endif %}</td>
+            <td>
+              {% if has_perm('access/edit') and r.type != 1 %}<a class="btn outline sm" href="/access/edit?id={{ r.id }}">编辑</a>{% endif %}
+              {% if has_perm('access/delete') and r.type != 1 %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该权限？','/access/delete',{id:{{ r.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

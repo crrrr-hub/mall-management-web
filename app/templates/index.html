@@ -1,0 +1,39 @@
+{% extends "layout/base.html" %}
+{% block title %}仪表盘 - {{ app_name }}{% endblock %}
+{% block crumb %}仪表盘{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h2 class="page-title">欢迎回来，{{ username }}</h2>
+    <p style="color:var(--color-text-sub);font-size:13px;margin-top:-10px">
+      商城运营总览 · 当前角色：{{ user.role_id }}
+    </p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="card stat-card"><div class="label">管理员数</div><div class="num">{{ stats.manager_count }}</div></div>
+  <div class="card stat-card"><div class="label">角色数</div><div class="num">{{ stats.role_count }}</div></div>
+  <div class="card stat-card"><div class="label">权限数</div><div class="num">{{ stats.access_count }}</div></div>
+  <div class="card stat-card"><div class="label">商品数</div><div class="num">{{ stats.goods_count }}</div></div>
+  <div class="card stat-card"><div class="label">订单数</div><div class="num">{{ stats.order_count }}</div></div>
+  <div class="card stat-card"><div class="label">用户数</div><div class="num">{{ stats.user_count }}</div></div>
+  <div class="card stat-card"><div class="label">总销售额</div><div class="num">¥{{ '%.2f'|format(stats.sales_amount) }}</div></div>
+</div>
+
+<div class="card" style="margin-top:24px">
+  <div class="card-body">
+    <h3>订单状态分布</h3>
+    <div class="bar-list" style="margin-top:16px">
+      {% for item in stats.status_dist %}
+      <div class="bar-item">
+        <span class="bar-label">{{ item.status }}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:{{ item.pct }}%"></div></div>
+        <span class="bar-value">{{ item.num }}</span>
+      </div>
+      {% endfor %}
+      {% if not stats.status_dist %}<div class="empty">暂无订单数据</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+<form method="post" action="{{ '/focus/doEdit?id=' ~ form.id if form.id else '/focus/doAdd' }}">
+  <div class="form-row">
+    <label class="required" for="title">标题</label>
+    <div><input class="input {{ 'error' if errors.title }}" id="title" name="title" value="{{ form.title }}">{% if errors.title %}<div class="field-error">{{ errors.title }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label class="required" for="focus_img">图片</label>
+    <div>
+      <input class="input" id="focus_img_input" name="focus_img" value="{{ form.focus_img }}" readonly>
+      <input type="file" id="focus_img" data-upload="/focus/upload" data-target="focus_img_input">
+      {% if errors.focus_img %}<div class="field-error">{{ errors.focus_img }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="form-row">
+    <label for="link">链接</label>
+    <div><input class="input" id="link" name="link" value="{{ form.link }}"></div>
+  </div>
+  <div class="form-row">
+    <label for="sort">排序</label>
+    <div><input class="input" type="number" id="sort" name="sort" value="{{ form.sort | default(100) }}"></div>
+  </div>
+  <div class="form-row">
+    <label for="status">状态</label>
+    <div>
+      <label><input class="input" type="radio" name="status" value="1" {{ 'checked' if (form.status | default(1)) != 0 }}> 启用</label>
+      <label style="margin-left:16px"><input class="input" type="radio" name="status" value="0" {{ 'checked' if (form.status | default(1)) == 0 }}> 禁用</label>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn primary" type="submit">保存</button>
+    <a class="btn outline" href="/focus">返回</a>
+  </div>
+</form>

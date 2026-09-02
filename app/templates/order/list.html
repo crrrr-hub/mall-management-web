@@ -1,0 +1,48 @@
+{% extends "layout/base.html" %}
+{% block title %}订单管理 - {{ app_name }}{% endblock %}
+{% block crumb %}订单管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left">
+        <form method="get" action="/order">
+          <input class="input" style="width:180px" name="kw" value="{{ keyword }}" placeholder="订单号/手机号/商品">
+          <select class="select" style="width:130px" name="status">
+            <option value="">全部状态</option>
+            {% for k,v in {1:'待支付',2:'已支付',3:'已发货',4:'已完成',5:'已取消',6:'退款中',7:'已退款'}.items() %}
+              <option value="{{ k }}" {{ 'selected' if status == k }}>{{ v }}</option>
+            {% endfor %}
+          </select>
+          <input class="input" type="date" name="start" value="{{ start }}">
+          <span style="color:var(--color-text-sub)">至</span>
+          <input class="input" type="date" name="end" value="{{ end }}">
+          <button class="btn outline" type="submit">搜索</button>
+          <a class="btn outline" href="/order">重置</a>
+          {% if has_perm('order/export') %}<a class="btn outline" href="/order/export?kw={{ keyword }}&status={{ status }}">导出CSV</a>{% endif %}
+        </form>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>订单号</th><th>用户</th><th>实付</th><th>状态</th><th>下单时间</th><th>物流</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td class="ellipsis">{{ r.order_sn }}</td>
+            <td>{{ r.phone or r.nickname or '-' }}</td>
+            <td>¥{{ r.pay_amount }}</td>
+            <td><span class="tag {{ 'warning' if r.status == 1 else ('info' if r.status == 2 else ('success' if r.status in (3,4) else ('danger' if r.status in (5,7) else 'gray'))) }}">{{ r.status_name }}</span></td>
+            <td>{{ fmt_time(r.add_time) }}</td>
+            <td>{{ r.shipping_company or '待发货' }}</td>
+            <td>{% if has_perm('order/detail') %}<a class="btn outline sm" href="/order/detail?id={{ r.id }}">详情</a>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

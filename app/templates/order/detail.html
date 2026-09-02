@@ -1,0 +1,83 @@
+{% extends "layout/base.html" %}
+{% block title %}订单详情 - {{ app_name }}{% endblock %}
+{% block crumb %}订单管理 / 详情{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+  <h2 class="page-title">订单详情 #{{ order.order_sn }}</h2>
+  <div class="form-row"><label>订单状态</label><div><span class="tag info">{{ order.status_name }}</span></div></div>
+  <div class="form-row"><label>收货信息</label><div>{{ order.address_snapshot or '-' }}</div></div>
+  <div class="form-row"><label>用户</label><div>{{ order.phone or order.nickname or '-' }}</div></div>
+  <div class="form-row"><label>商品金额</label><div>¥{{ order.goods_amount }}</div></div>
+  <div class="form-row"><label>运费</label><div>¥{{ order.freight }}</div></div>
+  <div class="form-row"><label>优惠金额</label><div>¥{{ order.coupon_amount }}</div></div>
+  <div class="form-row"><label>实付金额</label><div><strong style="color:var(--color-primary)">¥{{ order.pay_amount }}</strong></div></div>
+  <div class="form-row"><label>支付方式</label><div>{{ {1:'微信',2:'支付宝'}.get(order.pay_type, '-') }}</div></div>
+  <div class="form-row"><label>支付时间</label><div>{{ fmt_time(order.pay_time) }}</div></div>
+  <div class="form-row"><label>发货时间</label><div>{{ fmt_time(order.ship_time) }}</div></div>
+  <div class="form-row"><label>物流信息</label><div>{{ order.shipping_company or '-' }} {% if order.shipping_no %}({{ order.shipping_no }}){% endif %}</div></div>
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h2 class="page-title">商品明细</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>商品</th><th>规格</th><th>单价</th><th>数量</th><th>小计</th></tr></thead>
+      <tbody>
+        {% for g in order.goods %}
+        <tr>
+          <td class="ellipsis">{{ g.goods_title }}</td>
+          <td>{{ g.goods_attr or '-' }}</td>
+          <td>¥{{ g.goods_price }}</td>
+          <td>{{ g.goods_num }}</td>
+          <td>¥{{ g.subtotal }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h2 class="page-title">操作记录</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>操作</th><th>备注</th><th>时间</th></tr></thead>
+      <tbody>
+        {% for l in order.logs %}
+        <tr><td>{{ l.action }}</td><td>{{ l.remark }}</td><td>{{ fmt_time(l.add_time) }}</td></tr>
+        {% else %}
+        <tr><td colspan="3"><div class="empty">暂无记录</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h2 class="page-title">订单操作</h2>
+  {% if order.status == 2 and has_perm('order/ship') %}
+    <form method="post" action="/order/ship?id={{ order.id }}" style="display:flex;gap:12px;flex-wrap:wrap">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input class="input" style="width:200px" name="company" placeholder="物流公司" required>
+      <input class="input" style="width:220px" name="no" placeholder="物流单号" required>
+      <button class="btn primary" type="submit">确认发货</button>
+    </form>
+  {% endif %}
+  {% if order.status == 6 and has_perm('order/refund') %}
+    <div style="display:flex;gap:12px">
+      <form method="post" action="/order/refund?id={{ order.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="agree"><button class="btn primary" type="submit" onclick="return confirm('确认同意退款？')">同意退款</button></form>
+      <form method="post" action="/order/refund?id={{ order.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="reject"><button class="btn outline" type="submit" onclick="return confirm('确认拒绝退款？')">拒绝退款</button></form>
+    </div>
+  {% endif %}
+  {% if order.status == 1 and has_perm('order/close') %}
+    <button class="btn danger" onclick="common.confirmAction('确认关闭该订单？','/order/close',{id:{{ order.id }}});">关闭订单</button>
+  {% endif %}
+  {% if has_perm('order/note') %}
+    <form method="post" action="/order/note?id={{ order.id }}" style="margin-top:16px;display:flex;gap:12px;align-items:flex-start">
+      <textarea class="textarea" style="min-height:60px;flex:1" name="remark" placeholder="填写商家备注">{{ order.remark }}</textarea>
+      <button class="btn outline" type="submit">保存备注</button>
+    </form>
+  {% endif %}
+  <div style="margin-top:16px"><a class="btn outline" href="/order">返回</a></div>
+</div></div>
+{% endblock %}

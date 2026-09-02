@@ -1,0 +1,51 @@
+{% extends "layout/base.html" %}
+{% block title %}商品评价 - {{ app_name }}{% endblock %}
+{% block crumb %}商品评价管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar">
+      <div class="left">
+        <form method="get" action="/comment">
+          <select class="select" style="width:200px" name="goods_id">
+            <option value="">全部商品</option>
+            {% for g in goods %}<option value="{{ g.id }}" {{ 'selected' if goods_id == g.id }}>{{ g.title }}</option>{% endfor %}
+          </select>
+          <select class="select" style="width:120px" name="status">
+            <option value="">全部状态</option>
+            <option value="1" {{ 'selected' if status == '1' }}>显示</option>
+            <option value="0" {{ 'selected' if status == '0' }}>隐藏</option>
+          </select>
+          <button class="btn outline" type="submit">搜索</button>
+          <a class="btn outline" href="/comment">重置</a>
+        </form>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>ID</th><th>商品</th><th>用户</th><th>评分</th><th>内容</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td class="ellipsis">{{ r.goods_title or '-' }}</td>
+            <td>{{ r.phone_masked }}<br><span style="color:var(--color-text-sub);font-size:12px">{{ r.nickname }}</span></td>
+            <td>{{ '★' * r.score }}</td>
+            <td class="ellipsis">{{ r.content }}</td>
+            <td>{% if r.status %}<span class="tag success">显示</span>{% else %}<span class="tag gray">隐藏</span>{% endif %}</td>
+            <td>{{ fmt_time(r.add_time) }}</td>
+            <td>
+              {% if has_perm('comment/detail') %}<a class="btn outline sm" href="/comment/detail?id={{ r.id }}">详情</a>{% endif %}
+              {% if has_perm('comment/status') %}<button class="btn outline sm" onclick="common.confirmAction('确认{{ '隐藏' if r.status else '显示' }}？','/comment/status',{id:{{ r.id }}});">{{ '隐藏' if r.status else '显示' }}</button>{% endif %}
+              {% if has_perm('comment/delete') %}<button class="btn danger sm" onclick="common.confirmAction('确认删除该评价？','/comment/delete',{id:{{ r.id }}});">删除</button>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">暂无数据</div>{% endif %}
+    </div>
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

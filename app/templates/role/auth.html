@@ -1,0 +1,47 @@
+{% extends "layout/base.html" %}
+{% block title %}角色授权 - {{ app_name }}{% endblock %}
+{% block crumb %}角色管理 / 授权{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+  <h2 class="page-title">角色授权：{{ role.title }}</h2>
+  <form method="post" action="/role/doAuth?id={{ role.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="perm-tree">
+      {% for module in tree %}
+      <div class="module">
+        <div class="module-title">
+          <label><input type="checkbox" data-module="{{ module.id }}"> {{ module.module_name }}</label>
+        </div>
+        <div class="children">
+          {% for child in module.children %}
+            <label>
+              <input type="checkbox" name="access_id" value="{{ child.id }}" {{ 'checked' if child.id in checked }} >
+              {{ child.action_name or child.module_name }}
+              {% if child.url %}<span style="color:var(--color-text-sub);font-size:12px">({{ child.url }})</span>{% endif %}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions" style="padding-left:0">
+      <button class="btn primary" type="submit">保存授权</button>
+      <a class="btn outline" href="/role">返回</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll('[data-module]').forEach(function (c) {
+    c.addEventListener('change', function () {
+      var moduleId = c.dataset.module;
+      document.querySelectorAll('input[name="access_id"]').forEach(function (ch) {
+        if (ch.closest('.module').querySelector('[data-module]').dataset.module === moduleId) {
+          ch.checked = c.checked;
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

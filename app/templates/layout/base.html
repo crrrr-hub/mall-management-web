@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="brand">红星商城</div>
+      <div class="spacer"></div>
+      <button class="btn outline sm" type="button" id="sidebar-toggle">菜单</button>
+      <div class="user">
+        <span>👤 {{ username }}</span>
+        <a class="logout-btn" href="/logout">退出</a>
+      </div>
+    </header>
+    <div class="layout-body">
+      <aside class="sidebar" id="sidebar">
+        <div class="side-title">功能菜单</div>
+        <ul class="menu-group">
+          {% for module in menu %}
+          <li class="menu-module">
+            <a href="javascript:void(0)">
+              <span class="icon">{{ module.module_name[0] if module.module_name else '•' }}</span>
+              <span>{{ module.module_name }}</span>
+            </a>
+            {% if module.children %}
+            <ul class="menu-sub">
+              {% for child in module.children %}
+              <li>
+                <a href="/{{ child.url }}" class="{{ 'active' if current_path == '/' + child.url else '' }}">
+                  {{ child.action_name or child.module_name }}
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </aside>
+      <main class="main">
+        <div class="breadcrumb">
+          <a href="/">首页</a>
+          <span class="sep">/</span>
+          <span>{% block crumb %}{% endblock %}</span>
+        </div>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <div class="flash-wrap">
+    {% for f in flash_msgs %}
+      <div class="flash {{ f.type }}">{{ f.msg }}</div>
+    {% endfor %}
+  </div>
+  <script src="/static/js/common.js"></script>
+  <script>
+    document.getElementById('sidebar-toggle').addEventListener('click', function () {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,205 @@
+{% extends "layout/base.html" %}
+{% block title %}{{ '编辑商品' if form.id else '新增商品' }} - {{ app_name }}{% endblock %}
+{% block crumb %}商品管理 / {{ '编辑' if form.id else '新增' }}{% endblock %}
+{% block content %}
+<form method="post" action="{{ '/goods/doEdit?id=' ~ form.id if form.id else '/goods/doAdd' }}" id="goods-form">
+  <div class="card"><div class="card-body">
+    <h2 class="page-title">基础信息</h2>
+    <div class="form-row">
+      <label class="required" for="title">商品名称</label>
+      <div><input class="input {{ 'error' if errors.title }}" id="title" name="title" value="{{ form.title }}">{% if errors.title %}<div class="field-error">{{ errors.title }}</div>{% endif %}</div>
+    </div>
+    <div class="form-row">
+      <label for="subtitle">副标题</label>
+      <div><input class="input" id="subtitle" name="subtitle" value="{{ form.subtitle }}"></div>
+    </div>
+    <div class="form-row">
+      <label class="required" for="cate_id">分类</label>
+      <div>
+        <select class="select" id="cate_id" name="cate_id">
+          <option value="">请选择</option>
+          {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if form.cate_id|string == c.id|string }}>{{ c.path }}</option>{% endfor %}
+        </select>
+        {% if errors.cate_id %}<div class="field-error">{{ errors.cate_id }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="goods_img">主图</label>
+      <div>
+        <input class="input" id="goods_img_input" name="goods_img" value="{{ form.goods_img }}" readonly>
+        <input type="file" id="goods_img" data-upload="/goods/upload" data-target="goods_img_input">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="required" for="price">价格</label>
+      <div><input class="input" type="number" step="0.01" id="price" name="price" value="{{ form.price }}">{% if errors.price %}<div class="field-error">{{ errors.price }}</div>{% endif %}</div>
+    </div>
+    <div class="form-row">
+      <label for="original_price">原价</label>
+      <div><input class="input" type="number" step="0.01" id="original_price" name="original_price" value="{{ form.original_price }}"></div>
+    </div>
+    <div class="form-row">
+      <label class="required" for="stock">库存</label>
+      <div><input class="input" type="number" id="stock" name="stock" value="{{ form.stock }}">{% if errors.stock %}<div class="field-error">{{ errors.stock }}</div>{% endif %}</div>
+    </div>
+    <div class="form-row">
+      <label for="sort">排序</label>
+      <div><input class="input" type="number" id="sort" name="sort" value="{{ form.sort | default(100) }}"></div>
+    </div>
+    <div class="form-row">
+      <label for="status">状态</label>
+      <div>
+        <label><input class="input" type="radio" name="status" value="1" {{ 'checked' if (form.status | default(1)) != 0 }}> 上架</label>
+        <label style="margin-left:16px"><input class="input" type="radio" name="status" value="0" {{ 'checked' if (form.status | default(1)) == 0 }}> 下架</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="flags">标记</label>
+      <div>
+        <label><input class="input" type="checkbox" name="is_new" value="1" {{ 'checked' if form.is_new }}> 新品</label>
+        <label style="margin-left:16px"><input class="input" type="checkbox" name="is_recommend" value="1" {{ 'checked' if form.is_recommend }}> 推荐</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="content">详情</label>
+      <div><textarea class="textarea" id="content" name="content">{{ form.content }}</textarea></div>
+    </div>
+    <div class="form-row">
+      <label for="params">参数 (JSON)</label>
+      <div><textarea class="textarea" style="min-height:80px" id="params" name="params">{{ form.params or '{}' }}</textarea></div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <h2 class="page-title">规格分组 <button class="btn outline sm" type="button" data-addattrgroup>添加规格组</button></h2>
+    <div id="attr-groups"></div>
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <h2 class="page-title">商品图库</h2>
+    <div id="image-list" style="display:flex;flex-wrap:wrap;gap:12px"></div>
+    <div style="margin-top:12px"><input type="file" id="goods-images-upload" data-target="image-list" data-upload="/goods/upload"></div>
+  </div></div>
+
+  <div class="form-actions" style="padding-left:0;margin-bottom:24px">
+    <button class="btn primary" type="submit">保存</button>
+    <a class="btn outline" href="/goods">返回</a>
+  </div>
+  <input type="hidden" name="attrs_json" id="attrs_json">
+  <input type="hidden" name="images_json" id="images_json">
+</form>
+
+<template id="attr-group-tpl">
+  <div class="attr-group" style="border:1px dashed var(--color-border);border-radius:8px;padding:12px;margin-bottom:12px">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+      <input class="input attr-name" placeholder="规格组名称，如：颜色" style="width:200px">
+      <button class="btn outline sm" type="button" data-addattrvalue>添加规格值</button>
+      <button class="btn danger sm" type="button" data-removegroup style="margin-left:auto">删除规格组</button>
+    </div>
+    <table class="table" style="margin:0">
+      <thead><tr><th>规格值</th><th>差价</th><th>库存</th><th>图片</th><th style="width:60px">操作</th></tr></thead>
+      <tbody class="attr-values"></tbody>
+    </table>
+  </div>
+</template>
+<template id="attr-value-tpl">
+  <tr>
+    <td><input class="input attr-value" placeholder="如：黑色"></td>
+    <td><input class="input attr-price-diff" type="number" step="0.01" value="0" style="width:90px"></td>
+    <td><input class="input attr-stock" type="number" value="0" style="width:90px"></td>
+    <td><input class="input attr-image" readonly placeholder="选择图片"><input type="file" class="attr-image-file" data-upload="/goods/upload"></td>
+    <td><button class="btn danger sm" type="button" data-removevalue>删除</button></td>
+  </tr>
+</template>
+{% endblock %}
+{% block scripts %}
+<script>
+  var goods = {{ (goods | jsonx | safe) if goods else 'null' }};
+  var attrContainer = document.getElementById('attr-groups');
+  function addGroup(data) {
+    var tpl = document.getElementById('attr-group-tpl');
+    var node = tpl.content.cloneNode(true);
+    var group = node.querySelector('.attr-group');
+    var nameInput = group.querySelector('.attr-name');
+    if (data) nameInput.value = data.attr_name;
+    group.querySelector('[data-removegroup]').addEventListener('click', function(){ group.remove(); });
+    group.querySelector('[data-addattrvalue]').addEventListener('click', function(){ addValue(group, null); });
+    attrContainer.appendChild(node);
+    if (data) {
+      data.values.forEach(function(v){ addValue(group, v); });
+    } else {
+      addValue(group, null);
+    }
+  }
+  function addValue(group, v) {
+    var tpl = document.getElementById('attr-value-tpl');
+    var node = tpl.content.cloneNode(true);
+    var tr = node.querySelector('tr');
+    if (v) {
+      tr.querySelector('.attr-value').value = v.attr_value;
+      tr.querySelector('.attr-price-diff').value = v.price_diff;
+      tr.querySelector('.attr-stock').value = v.stock;
+      tr.querySelector('.attr-image').value = v.image || '';
+    }
+    tr.querySelector('[data-removevalue]').addEventListener('click', function(){ tr.remove(); });
+    group.querySelector('.attr-values').appendChild(node);
+  }
+  function collectAttrs() {
+    var groups = [];
+    attrContainer.querySelectorAll('.attr-group').forEach(function(g){
+      var name = g.querySelector('.attr-name').value.trim();
+      if (!name) return;
+      var values = [];
+      g.querySelectorAll('.attr-values tr').forEach(function(tr){
+        var val = tr.querySelector('.attr-value').value.trim();
+        if (!val) return;
+        values.push({
+          value: val,
+          price_diff: parseFloat(tr.querySelector('.attr-price-diff').value) || 0,
+          stock: parseInt(tr.querySelector('.attr-stock').value) || 0,
+          image: tr.querySelector('.attr-image').value
+        });
+      });
+      groups.push({attr_name: name, values: values});
+    });
+    return groups;
+  }
+  // 图库
+  var imageList = document.getElementById('image-list');
+  function addImage(url) {
+    var box = document.createElement('div');
+    box.style.position='relative';
+    box.innerHTML = '<img class="img-preview" src="'+url+'">' +
+      '<span data-removeimage style="position:absolute;top:-6px;right:-6px;background:var(--color-danger);color:#fff;width:18px;height:18px;border-radius:50%;text-align:center;line-height:18px;cursor:pointer;font-size:12px">×</span>';
+    box.querySelector('[data-removeimage]').addEventListener('click', function(){ box.remove(); });
+    imageList.appendChild(box);
+  }
+  document.getElementById('goods-images-upload').addEventListener('change', function(){
+    var input = this;
+    common.uploadImage(input, '/goods/upload', function(url){ addImage(url); input.value=''; });
+  });
+  // 初始化
+  if (goods && goods.attrs) {
+    goods.attrs.forEach(function(a){ addGroup(a); });
+  } else {
+    addGroup(null);
+  }
+  if (goods && goods.images) goods.images.forEach(function(im){ addImage(im.image_url); });
+  document.getElementById('goods-form').addEventListener('submit', function(){
+    document.getElementById('attrs_json').value = JSON.stringify(collectAttrs());
+    var urls = [];
+    imageList.querySelectorAll('img').forEach(function(img){ urls.push(img.src); });
+    document.getElementById('images_json').value = JSON.stringify(urls);
+  });
+  // 动态绑定的文件上传（attr-image-file）需要在添加后绑定
+  var observer = new MutationObserver(function(){
+    document.querySelectorAll('.attr-image-file:not([data-bound])').forEach(function(f){
+      f.setAttribute('data-bound','1');
+      f.addEventListener('change', function(){
+        common.uploadImage(f, '/goods/upload', function(url){ f.parentElement.querySelector('.attr-image').value = url; });
+      });
+    });
+  });
+  observer.observe(document.body, {childList:true, subtree:true});
+</script>
+{% endblock %}

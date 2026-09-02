@@ -1,0 +1,44 @@
+<form method="post" action="{{ '/category/doEdit?id=' ~ form.id if form.id else '/category/doAdd' }}">
+  <div class="form-row">
+    <label class="required" for="title">分类名称</label>
+    <div><input class="input {{ 'error' if errors.title }}" id="title" name="title" value="{{ form.title }}">{% if errors.title %}<div class="field-error">{{ errors.title }}</div>{% endif %}</div>
+  </div>
+  <div class="form-row">
+    <label for="module_id">父分类</label>
+    <div>
+      <select class="select" id="module_id" name="module_id">
+        <option value="0">一级分类</option>
+        {% for p in parents %}
+          <option value="{{ p.id }}" {{ 'selected' if form.module_id == p.id }}>{{ p.title }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.module_id %}<div class="field-error">{{ errors.module_id }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="form-row">
+    <label for="icon">图标</label>
+    <div><input class="input" id="icon" name="icon" value="{{ form.icon }}"></div>
+  </div>
+  <div class="form-row">
+    <label for="image">图片</label>
+    <div>
+      <input class="input" id="image_input" name="image" value="{{ form.image }}" readonly>
+      <input type="file" id="image" data-upload="/goods/upload" data-target="image_input">
+    </div>
+  </div>
+  <div class="form-row">
+    <label for="sort">排序</label>
+    <div><input class="input" type="number" id="sort" name="sort" value="{{ form.sort | default(100) }}"></div>
+  </div>
+  <div class="form-row">
+    <label for="status">状态</label>
+    <div>
+      <label><input class="input" type="radio" name="status" value="1" {{ 'checked' if (form.status | default(1)) != 0 }}> 启用</label>
+      <label style="margin-left:16px"><input class="input" type="radio" name="status" value="0" {{ 'checked' if (form.status | default(1)) == 0 }}> 禁用</label>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn primary" type="submit">保存</button>
+    <a class="btn outline" href="/category">返回</a>
+  </div>
+</form>
