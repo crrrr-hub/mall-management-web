@@ -1,0 +1,42 @@
+{% extends "mall/layout.html" %}
+{% block title %}购物车 · 红星商城{% endblock %}
+{% block body_page %}cart{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="breadcrumb">
+    <a href="/mall">首页</a>
+    <span class="sep"> / </span>
+    <span>购物车</span>
+  </div>
+
+  <div id="cart-app">
+    <div class="table-card">
+      <div class="thead">
+        <span></span>
+        <span>商品信息</span>
+        <span>单价</span>
+        <span>数量</span>
+        <span>小计</span>
+        <span>操作</span>
+      </div>
+      <div id="cart-rows"></div>
+
+      <div id="cart-empty" class="empty" style="display:none">
+        <div class="icon">🛒</div>
+        <p>购物车还是空的，快去挑选心仪的商品吧</p>
+        <p class="mt8"><a class="btn btn-buy" href="/mall/list">去逛逛</a></p>
+      </div>
+    </div>
+
+    <div class="table-card mt16" id="cart-foot" style="display:none">
+      <div class="cart-foot">
+        <div class="cart-total">
+          <span class="t-label">已选 <b id="sum-count">0</b> 件，合计：</span>
+          <span class="t-num" id="sum-num">0.00</span>
+        </div>
+        <button class="btn btn-buy" id="btn-checkout" style="height:48px;min-width:150px">去结算</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

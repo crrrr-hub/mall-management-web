@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}红星商城{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/mall.css?v=1">
+</head>
+<body data-page="{% block body_page %}{% endblock %}">
+  <!-- 顶部通栏 -->
+  <div class="topbar">
+    <div class="container topbar-in">
+      <span>红星商城 · 正品保障 · 极速发货</span>
+      <div id="top-user"></div>
+    </div>
+  </div>
+
+  <!-- 主头部 -->
+  <header class="site-header container">
+    <a class="logo" href="/mall">
+      <span class="logo-mark">星</span>红星商城
+    </a>
+    <form class="search" action="/mall/list" method="get">
+      <input type="text" name="kw" placeholder="搜索商品，如：小米 17" value="{{ kw|default('') }}">
+      <button type="submit">搜索</button>
+    </form>
+    <a class="mini-cart" href="/mall/cart">
+      <span>🛒</span>购物车
+      <span class="cart-badge" id="cart-badge">0</span>
+    </a>
+  </header>
+
+  <!-- 分类导航 -->
+  <nav class="site-nav">
+    <div class="container nav-in">
+      <a class="nav-item {{ 'active' if current_path == '/mall/list' and not cate_id else '' }}" href="/mall/list">全部商品</a>
+      {% for c in top_cates %}
+      <div class="nav-drop">
+        <a class="nav-item {{ 'active' if cate_id == c.id else '' }}" href="/mall/list?cate={{ c.id }}">{{ c.icon or '▫' }} {{ c.title }}</a>
+        {% if subs.get(c.id) %}
+        <div class="drop-menu">
+          {% for s in subs[c.id] %}
+          <a href="/mall/list?cate={{ s.id }}">{{ s.title }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </nav>
+
+  {% block content %}{% endblock %}
+
+  <!-- 页脚 -->
+  <footer class="site-footer">
+    <div class="container footer-in">
+      <div><b>红星商城</b> · 小米生态优选商城(演示前台)</div>
+      <div><a href="/mall">首页</a> · <a href="/mall/list">全部商品</a> · <a href="/mall/cart">购物车</a> · <a href="/mall/orders">我的订单</a></div>
+    </div>
+  </footer>
+
+  <script src="/static/js/mall.js?v=1"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

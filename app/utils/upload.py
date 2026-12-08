@@ -1,5 +1,4 @@
 """图片校验与保存校验。"""
-import os
 import time
 import uuid
 

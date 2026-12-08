@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/admin.css">
+  <link rel="stylesheet" href="/static/css/admin.css?v=20260903">
 </head>
 <body>
   <div class="layout">
@@ -58,7 +58,7 @@
       <div class="flash {{ f.type }}">{{ f.msg }}</div>
     {% endfor %}
   </div>
-  <script src="/static/js/common.js"></script>
+  <script src="/static/js/common.js?v=20260903"></script>
   <script>
     document.getElementById('sidebar-toggle').addEventListener('click', function () {
       document.getElementById('sidebar').classList.toggle('collapsed');

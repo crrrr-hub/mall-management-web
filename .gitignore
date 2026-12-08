@@ -9,3 +9,6 @@ app/static/upload/*
 venv/
 *.pem
 _cookies*.txt
+
+.idea/
+.vscode/

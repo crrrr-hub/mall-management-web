@@ -4,8 +4,6 @@
 其余商品（手机/平板/电视/手环/耳机/移动电源）使用真实产品图。
 幂等，可重复执行。
 """
-from pathlib import Path
-
 import pymysql
 
 from seed_extra_products import IMG_DIR, make_image

@@ -1,6 +1,4 @@
 """商品评价管理服务。"""
-import time
-
 from app.core.db import execute, get_one, query
 from app.models.tables import GOODS_COMMENT, GOODS, USER
 from app.utils.pagination import normalize_page_limit

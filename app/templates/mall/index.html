@@ -1,0 +1,110 @@
+{% extends "mall/layout.html" %}
+{% block title %}红星商城 · 精选好物 品质生活{% endblock %}
+{% block body_page %}home{% endblock %}
+{% block content %}
+<div class="container page">
+
+  <!-- 轮播 -->
+  <div class="banner">
+    <div class="banner-slides">
+      {% for b in banners %}
+      <div class="banner-slide {{ 'active' if loop.first else '' }}">
+        <a href="{{ b.link }}"><img src="{{ b.focus_img }}" alt="{{ b.title }}"></a>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="banner-dots">
+      {% for b in banners %}<i class="{{ 'active' if loop.first else '' }}"></i>{% endfor %}
+    </div>
+  </div>
+
+  <!-- 服务保障 -->
+  <div class="benefits">
+    <div class="benefit"><b>正品保障</b><span>官方自营渠道 · 假一赔十</span></div>
+    <div class="benefit"><b>极速发货</b><span>支付后 48 小时内出库</span></div>
+    <div class="benefit"><b>7 天无理由</b><span>不满意可申请退换</span></div>
+    <div class="benefit"><b>全国联保</b><span>售后网点多 · 服务快</span></div>
+    <div class="benefit"><b>满 99 包邮</b><span>全场顺丰速达</span></div>
+  </div>
+
+  <!-- 新品首发 -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">新品首发</h2>
+      <a class="section-more" href="/mall/list?sort=new">更多新品 →</a>
+    </div>
+    <div class="grid g5">
+      {% for g in groups.news %}
+      <div class="card">
+        <a class="thumb" href="/mall/goods/{{ g.id }}">
+          <img loading="lazy" src="{{ g.goods_img }}" alt="{{ g.title }}">
+          <span class="tag new">新品</span>
+        </a>
+        <div class="info">
+          <a class="name" href="/mall/goods/{{ g.id }}">{{ g.title }}</a>
+          {% if g.subtitle %}<div class="sub">{{ g.subtitle }}</div>{% endif %}
+          <div class="prices">
+            <span class="price">{{ g.price|money }}</span>
+            {% if g.original_price > g.price %}<span class="price-old">¥{{ g.original_price|money }}</span>{% endif %}
+            <span class="sales">{{ g.sales }} 人付款</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 人气推荐 -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">人气推荐</h2>
+      <a class="section-more" href="/mall/list?sort=sales">查看全部 →</a>
+    </div>
+    <div class="grid g5">
+      {% for g in groups.recommends %}
+      <div class="card">
+        <a class="thumb" href="/mall/goods/{{ g.id }}">
+          <img loading="lazy" src="{{ g.goods_img }}" alt="{{ g.title }}">
+        </a>
+        <div class="info">
+          <a class="name" href="/mall/goods/{{ g.id }}">{{ g.title }}</a>
+          {% if g.subtitle %}<div class="sub">{{ g.subtitle }}</div>{% endif %}
+          <div class="prices">
+            <span class="price">{{ g.price|money }}</span>
+            {% if g.original_price > g.price %}<span class="price-old">¥{{ g.original_price|money }}</span>{% endif %}
+            <span class="sales">{{ g.sales }} 人付款</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 热销榜单 -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">热销榜单</h2>
+      <a class="section-more" href="/mall/list?sort=sales">完整榜单 →</a>
+    </div>
+    <div class="grid g5">
+      {% for g in groups.hots %}
+      <div class="card">
+        <a class="thumb" href="/mall/goods/{{ g.id }}">
+          <img loading="lazy" src="{{ g.goods_img }}" alt="{{ g.title }}">
+        </a>
+        <div class="info">
+          <a class="name" href="/mall/goods/{{ g.id }}">{{ g.title }}</a>
+          {% if g.subtitle %}<div class="sub">{{ g.subtitle }}</div>{% endif %}
+          <div class="prices">
+            <span class="price">{{ g.price|money }}</span>
+            {% if g.original_price > g.price %}<span class="price-old">¥{{ g.original_price|money }}</span>{% endif %}
+            <span class="sales">已售 {{ g.sales }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}

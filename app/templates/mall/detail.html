@@ -1,0 +1,157 @@
+{% extends "mall/layout.html" %}
+{% block title %}{{ goods.title }} · 红星商城{% endblock %}
+{% block body_page %}detail{% endblock %}
+{% block content %}
+<div class="container page" id="detail-app" data-gid="{{ goods.id }}" data-price="{{ goods.price }}" data-stock="{{ goods.stock }}">
+
+  <div class="breadcrumb">
+    <a href="/mall">首页</a>
+    <span class="sep"> / </span>
+    <a href="/mall/list?cate={{ goods.cate_id }}">商品</a>
+    <span class="sep"> / </span>
+    <span>{{ goods.title }}</span>
+  </div>
+
+  <div class="detail-top">
+    <!-- 图集 -->
+    <div>
+      <div class="gallery-main">
+        <img id="main-img" src="{{ goods.goods_img }}" alt="{{ goods.title }}">
+      </div>
+      <div class="gallery-thumbs">
+        <img class="on" src="{{ goods.goods_img }}" data-src="{{ goods.goods_img }}" alt="主图">
+        {% for im in goods.images[:6] %}
+        {% if im.image_url != goods.goods_img %}
+        <img src="{{ im.image_url }}" data-src="{{ im.image_url }}" alt="图{{ loop.index }}">
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 购买区 -->
+    <div class="buy">
+      <h1>{{ goods.title }}</h1>
+      {% if goods.subtitle %}<div class="subtitle">{{ goods.subtitle }}</div>{% endif %}
+
+      <div class="price-box">
+        <span class="price-now">{{ goods.price|money }}</span>
+        {% if goods.original_price > goods.price %}
+        <span class="price-old">¥{{ goods.original_price|money }}</span>
+        <span class="save">立省 ¥{{ (goods.original_price - goods.price)|money }}</span>
+        {% endif %}
+      </div>
+
+      {% if goods.attrs %}
+      <div class="specs">
+        {% for a in goods.attrs %}
+        <div class="spec-row" data-spec="{{ a['attr_name'] }}">
+          <div class="spec-name">{{ a['attr_name'] }}</div>
+          <div class="spec-values">
+            {% for v in a['values'] %}
+            <button type="button" class="spec-value" data-val="{{ v['attr_value'] }}">{{ v['attr_value'] }}</button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="spec-row">
+        <div class="spec-name">数量</div>
+        <div class="num-stepper">
+          <button type="button" id="num-sub">−</button>
+          <input id="buy-num" value="1">
+          <button type="button" id="num-add">+</button>
+        </div>
+        <span class="muted" style="margin-left:14px;line-height:32px">库存 {{ goods.stock }} 件</span>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-cart" id="btn-add-cart" {% if goods.stock <= 0 %}disabled{% endif %}>🛒 加入购物车</button>
+        <button type="button" class="btn btn-buy" id="btn-buy-now" {% if goods.stock <= 0 %}disabled{% endif %}>立即购买</button>
+      </div>
+      {% if goods.stock <= 0 %}
+      <div class="mt8" style="color:#e54d42">该商品已售罄，可逛逛相似商品</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="detail-lower">
+    <!-- 左列：详情 / 参数 / 评价 -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">图文详情</div>
+        <div class="goods-detail-body">{{ goods.content_html|safe }}</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">规格参数</div>
+        {% if goods.param_items %}
+        <table class="param-table">
+          {% for p in goods.param_items %}
+          <tr><td>{{ p.key }}</td><td>{{ p.value }}</td></tr>
+          {% endfor %}
+        </table>
+        {% else %}
+        <div class="muted">暂无参数</div>
+        {% endif %}
+      </div>
+
+      <div class="panel" id="comments">
+        <div class="panel-title">
+          商品评价
+          {% if goods.comment_count %}
+          <span style="color:var(--brand);margin-left:6px">({{ goods.comment_count }} 条 · 评分 {{ goods.comment_avg }})</span>
+          {% endif %}
+        </div>
+        {% if comments %}
+        {% set colors = ['#ff6700','#00b386','#3b82f6','#8b5cf6','#ec4899','#f59e0b'] %}
+        {% for c in comments %}
+        <div class="comment-item">
+          <div class="avatar" style="background:{{ colors[loop.index0 % colors|length] }}">
+            {{ (c.nickname or '匿')[:1] }}
+          </div>
+          <div class="comment-main">
+            <div class="comment-head">
+              <span class="comment-name">{{ c.nickname }}</span>
+              <span class="comment-phone">{{ c.phone_masked }}</span>
+              <span class="stars">{% for _ in range(c.score) %}★{% endfor %}{% for _ in range(5 - c.score) %}☆{% endfor %}</span>
+            </div>
+            <div class="comment-content">{{ c.content }}</div>
+            <div class="comment-time">{{ fmt_time(c.add_time) }}</div>
+            {% if c.reply %}
+            <div class="comment-reply">商家回复：{{ c.reply }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+        {% if comment_total > comments|length %}
+        <div class="muted mt16" style="text-align:center">仅展示前 {{ comments|length }} 条，共 {{ comment_total }} 条评价</div>
+        {% endif %}
+        {% else %}
+        <div class="empty" style="padding:30px 0"><p>暂无评价</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 右列：相关推荐 -->
+    <aside>
+      <div class="panel" style="padding:16px">
+        <div class="panel-title" style="font-size:16px;margin-bottom:12px">相关推荐</div>
+        {% for g in related %}
+        <a href="/mall/goods/{{ g.id }}" style="display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:center">
+          <img src="{{ g.goods_img }}" style="width:64px;height:64px;object-fit:cover;border-radius:4px" alt="">
+          <div style="flex:1;min-width:0">
+            <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ g.title }}</div>
+            <div class="price" style="font-size:15px">{{ g.price|money }}</div>
+          </div>
+        </a>
+        {% else %}
+        <div class="muted">暂无相关推荐</div>
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
+
+</div>
+{% endblock %}

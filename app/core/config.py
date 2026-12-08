@@ -55,7 +55,7 @@ class Settings:
     # ---- 路径 ----
     # 免登录态校验白名单
     WHITELIST_PATHS = ("/login", "/captcha")
-    WHITELIST_PREFIXES = ("/static/", "/api/")
+    WHITELIST_PREFIXES = ("/static/", "/api/", "/mall")
     # 登录即可访问（无需权限点）
     LOGIN_ONLY_PATHS = ("", "index", "logout")
 

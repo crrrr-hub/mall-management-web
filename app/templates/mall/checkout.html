@@ -1,0 +1,59 @@
+{% extends "mall/layout.html" %}
+{% block title %}确认订单 · 红星商城{% endblock %}
+{% block body_page %}checkout{% endblock %}
+{% block content %}
+<div class="container page" id="checkout-app">
+  <div class="breadcrumb">
+    <a href="/mall">首页</a>
+    <span class="sep"> / </span>
+    <a href="/mall/cart">购物车</a>
+    <span class="sep"> / </span>
+    <span>确认订单</span>
+  </div>
+
+  <div class="checkout-grid">
+    <div>
+      <!-- 收货地址 -->
+      <div class="panel">
+        <div class="panel-title">收货地址</div>
+        <div id="addr-box" class="addr-grid"></div>
+
+        <form id="addr-form" style="display:none" class="mt16">
+          <div class="addr-grid" style="grid-template-columns:1fr 1fr 1fr">
+            <div class="field"><label>收货人</label><input id="af-name" placeholder="姓名"></div>
+            <div class="field"><label>手机号</label><input id="af-phone" maxlength="11" placeholder="联系电话"></div>
+            <div class="field"><label>标签(选填)</label><input id="af-tag" placeholder="如：家 / 公司"></div>
+            <div class="field"><label>所在地区</label><input id="af-region" placeholder="省 市 区/县"></div>
+            <div class="field" style="grid-column:span 2"><label>详细地址</label><input id="af-detail" placeholder="街道、小区、楼栋门牌号"></div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button type="button" class="btn btn-buy" id="btn-save-addr" style="height:38px;padding:0 26px">保存地址</button>
+            <button type="button" class="btn btn-ghost" id="btn-cancel-addr" style="height:38px;padding:0 26px">取消</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 商品清单 -->
+      <div class="panel">
+        <div class="panel-title">商品清单</div>
+        <div id="co-goods"></div>
+        <div id="co-empty" class="empty" style="display:none">
+          <div class="icon">📭</div>
+          <p>没有待结算的商品</p>
+          <p class="mt8"><a class="btn btn-buy" href="/mall/list">去逛逛</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结算摘要 -->
+    <aside class="panel" id="co-pay" style="align-self:start">
+      <div class="panel-title" style="font-size:16px">订单金额</div>
+      <div class="summary-row"><span>商品金额</span><span>¥<b id="co-total">0.00</b></span></div>
+      <div class="summary-row"><span>运费</span><span class="muted">免运费</span></div>
+      <div class="summary-total"><span>应付总额</span><b id="co-amount">0.00</b></div>
+      <button class="btn btn-buy" id="btn-submit-order" style="width:100%;height:46px">提交订单</button>
+      <p class="muted" style="text-align:center;margin-top:10px">下单后将为你锁定库存</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "mall/layout.html" %}
+{% block title %}页面不存在 · 红星商城{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="empty">
+    <div class="icon">🕳️</div>
+    <h3 style="margin-bottom:8px">抱歉，没有找到该商品或页面</h3>
+    <p class="muted">商品可能已下架，去逛逛其他好物吧</p>
+    <p class="mt8">
+      <a class="btn btn-buy" href="/mall">返回首页</a>
+      <a class="btn btn-ghost" href="/mall/list">全部商品</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

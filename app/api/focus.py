@@ -1,5 +1,5 @@
 """轮播图管理路由。"""
-from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi import APIRouter, File, Request, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.core.deps import build_page_ctx, current_user, flash, redirect, render, verify_csrf

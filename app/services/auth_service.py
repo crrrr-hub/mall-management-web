@@ -2,7 +2,7 @@
 import time
 
 from app.core.config import settings
-from app.core.db import get_one, query
+from app.core.db import get_one
 from app.core.security import audit, verify_password
 from app.models.tables import MANAGER, ROLE
 from app.services.permission_service import get_role_data_scope
@@ -81,7 +81,6 @@ def authenticate(username, password, captcha_input, ip) -> dict or str:
 
 def build_session(user: dict) -> dict:
     """根据登录用户构建最小会话内容（权限/菜单按每次请求动态重建）。"""
-    role = user["_role"]
     is_super = int(user.get("is_super") or 0)
     data_scope = get_role_data_scope(user["role_id"])
     return {

@@ -1,6 +1,5 @@
 """数据统计路由。"""
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
 
 from app.core.deps import render
 from app.services import statistics_service

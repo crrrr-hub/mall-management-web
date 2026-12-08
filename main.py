@@ -1,6 +1,4 @@
 """红星商城后台管理系统应用入口。"""
-import logging
-
 from fastapi import FastAPI
 from fastapi.requests import Request
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +13,7 @@ from app.api import (
     focus,
     goods,
     login,
+    mall,
     manager,
     order,
     portal,
@@ -60,6 +59,7 @@ app.include_router(order.router)
 app.include_router(coupon.router)
 app.include_router(statistics.router)
 app.include_router(portal.router)
+app.include_router(mall.router)
 
 
 @app.exception_handler(StarletteHTTPException)

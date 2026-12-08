@@ -2,10 +2,8 @@
 import time
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
 
 from app.core.db import get_one, query, transaction
-from app.models.tables import ADDRESS, GOODS, ORDER, ORDER_GOODS, ORDER_LOG, USER
 from app.utils.order_no import gen_order_no
 from app.utils.json_resp import fail, ok
 
@@ -71,11 +69,42 @@ def api_orders(request: Request):
 
 @router.get("/pay")
 def api_pay(request: Request):
+    """模拟支付：将待支付订单置为已支付并写入操作日志。"""
     order_no = request.query_params.get("order_sn", "")
     order = get_one("SELECT * FROM `order` WHERE order_sn=%s", (order_no,))
     if not order:
         return fail("订单不存在")
+    if int(order["status"]) == 1:
+        from app.core.db import execute
+
+        now = int(time.time())
+        execute(
+            "UPDATE `order` SET status=2,pay_time=%s,update_time=%s WHERE id=%s AND status=1",
+            (now, now, order["id"]),
+        )
+        execute(
+            "INSERT INTO order_log (order_id,manager_id,action,remark,add_time) VALUES (%s,0,'pay','前台模拟支付成功',%s)",
+            (order["id"], now),
+        )
     return ok({"order_sn": order["order_sn"], "paid": True, "order_id": order["id"]})
+
+
+@router.get("/address")
+def api_address_list(request: Request):
+    user_id = request.query_params.get("user_id", 0)
+    if not user_id:
+        return fail("缺少 user_id")
+    rows = query("SELECT * FROM address WHERE user_id=%s ORDER BY is_default DESC, id DESC", (user_id,))
+    return ok(rows)
+
+
+@router.get("/order/{order_id}")
+def api_order_detail(order_id: int):
+    order = get_one("SELECT * FROM `order` WHERE id=%s", (order_id,))
+    if not order:
+        return fail("订单不存在")
+    items = query("SELECT * FROM order_goods WHERE order_id=%s ORDER BY id", (order_id,))
+    return ok({"order": order, "items": items})
 
 
 @router.post("/register")
@@ -94,7 +123,7 @@ async def api_register(request: Request):
             (phone, md5(password), nickname, int(time.time()), int(time.time())),
         )
         return ok({"user_id": uid})
-    except Exception as e:
+    except Exception:
         return fail("注册失败（手机号可能已存在）")
 
 

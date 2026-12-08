@@ -1,0 +1,13 @@
+{% extends "mall/layout.html" %}
+{% block title %}我的订单 · 红星商城{% endblock %}
+{% block body_page %}orders{% endblock %}
+{% block content %}
+<div class="container page" id="orders-app">
+  <div class="breadcrumb">
+    <a href="/mall">首页</a>
+    <span class="sep"> / </span>
+    <span>我的订单</span>
+  </div>
+  <div id="orders-list"></div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "mall/layout.html" %}
+{% block title %}{{ current_cate.title if current_cate else '全部商品' }} · 红星商城{% endblock %}
+{% block body_page %}list{% endblock %}
+{% block content %}
+<div class="container page">
+
+  <div class="breadcrumb">
+    <a href="/mall">首页</a>
+    <span class="sep"> / </span>
+    {% if current_cate and current_cate.parent %}
+    <a href="/mall/list?cate={{ current_cate.parent.id }}">{{ current_cate.parent.title }}</a>
+    <span class="sep"> / </span>
+    <span>{{ current_cate.title }}</span>
+    {% elif current_cate %}
+    <span>{{ current_cate.title }}</span>
+    {% else %}
+    <span>全部商品</span>
+    {% endif %}
+  </div>
+
+  {% if current_cate and current_cate.siblings %}
+  <div class="list-bar" style="margin-top:12px">
+    <span class="label">分类：</span>
+    <div class="cate-tags">
+      {% if current_cate.module_id == 0 %}
+      <a class="cate-tag on" href="/mall/list">全部</a>
+      {% for s in current_cate.siblings %}
+      <a class="cate-tag" href="/mall/list?cate={{ s.id }}">{{ s.title }}</a>
+      {% endfor %}
+      {% else %}
+      <a class="cate-tag" href="/mall/list?cate={{ current_cate.module_id }}">全部{{ current_cate.parent.title }}</a>
+      {% for s in current_cate.siblings %}
+      <a class="cate-tag {{ 'on' if cate_id == s.id else '' }}" href="/mall/list?cate={{ s.id }}">{{ s.title }}</a>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="list-bar">
+    <span class="label">排序：</span>
+    {% set sorts = [('default','综合'),('sales','销量'),('price_asc','价格↑'),('price_desc','价格↓'),('new','最新')] %}
+    {% for key, name in sorts %}
+    <a class="sort-btn {{ 'on' if sort == key else '' }}" href="/mall/list?cate={{ cate_id }}&kw={{ kw|urlencode }}&sort={{ key }}">{{ name }}</a>
+    {% endfor %}
+    <span style="margin-left:auto;color:#999">{{ total }} 件商品</span>
+  </div>
+
+  {% if rows %}
+  <div class="grid">
+    {% for g in rows %}
+    <div class="card">
+      <a class="thumb" href="/mall/goods/{{ g.id }}">
+        <img loading="lazy" src="{{ g.goods_img }}" alt="{{ g.title }}">
+        {% if g.is_new %}<span class="tag new">新品</span>{% endif %}
+      </a>
+      <div class="info">
+        <a class="name" href="/mall/goods/{{ g.id }}">{{ g.title }}</a>
+        {% if g.subtitle %}<div class="sub">{{ g.subtitle }}</div>{% endif %}
+        <div class="prices">
+          <span class="price">{{ g.price|money }}</span>
+          {% if g.original_price > g.price %}<span class="price-old">¥{{ g.original_price|money }}</span>{% endif %}
+          <span class="sales">{{ g.sales }} 人付款</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="pager">
+    {% if page > 1 %}
+    <a class="page-btn" href="/mall/list?cate={{ cate_id }}&kw={{ kw|urlencode }}&sort={{ sort }}&page={{ page - 1 }}">‹</a>
+    {% else %}
+    <span class="page-btn disabled">‹</span>
+    {% endif %}
+    {% for p in range(1, total_pages + 1) %}
+    <a class="page-btn {{ 'on' if p == page else '' }}" href="/mall/list?cate={{ cate_id }}&kw={{ kw|urlencode }}&sort={{ sort }}&page={{ p }}">{{ p }}</a>
+    {% endfor %}
+    {% if page < total_pages %}
+    <a class="page-btn" href="/mall/list?cate={{ cate_id }}&kw={{ kw|urlencode }}&sort={{ sort }}&page={{ page + 1 }}">›</a>
+    {% else %}
+    <span class="page-btn disabled">›</span>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="icon">🔍</div>
+    <p>没有找到相关商品</p>
+    <p class="mt8"><a class="btn btn-buy" href="/mall/list">浏览全部商品</a></p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

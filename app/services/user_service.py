@@ -1,6 +1,4 @@
 """前台用户管理服务。"""
-import time
-
 from app.core.db import execute, get_one, query
 from app.core.security import md5
 from app.models.tables import ADDRESS, ORDER, USER
