@@ -9,7 +9,7 @@ import pymysql
 from seed_extra_products import IMG_DIR, make_image
 
 
-DB = dict(host="127.0.0.1", port=3306, user="root", password="123456", database="hongxingshop", charset="utf8mb4")
+DB = dict(host="127.0.0.1", port=3306, user="root", password="123456", database="mall_db", charset="utf8mb4")
 
 # 商品标题 -> 图片路径（/static/img 下）
 TITLE_IMG = {

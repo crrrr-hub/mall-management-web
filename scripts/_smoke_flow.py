@@ -65,7 +65,7 @@ if not ok(r, "pay"):
 
 # 6) 校验订单状态
 conn = pymysql.connect(host="127.0.0.1", port=3306, user="root", password="123456",
-                       database="hongxingshop", charset="utf8mb4")
+                       database="mall_db", charset="utf8mb4")
 cur = conn.cursor()
 cur.execute("SELECT status, pay_time FROM `order` WHERE id=%s", (order_id,))
 row = cur.fetchone()

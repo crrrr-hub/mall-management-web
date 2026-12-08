@@ -1,7 +1,7 @@
 import pymysql
 
 c = pymysql.connect(host="127.0.0.1", user="root", password="123456",
-                    database="hongxingshop", charset="utf8mb4")
+                    database="mall_db", charset="utf8mb4")
 cur = c.cursor()
 for mid in (1, 2, 3, 4, 5, 6, 9, 10):
     cur.execute(

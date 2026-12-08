@@ -40,7 +40,7 @@ def get_audit_logger() -> logging.Logger:
     """关键操作日志记录器（logs/app.log）。"""
     global _audit_logger
     if _audit_logger is None:
-        _audit_logger = logging.getLogger("hongxing.audit")
+        _audit_logger = logging.getLogger("mall.audit")
         if not _audit_logger.handlers:
             settings.LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
             handler = logging.FileHandler(settings.LOG_PATH, encoding="utf-8")

@@ -9,7 +9,7 @@ class Settings:
     """集中管理所有配置项。"""
 
     # ---- 应用 ----
-    APP_NAME = "红星商城后台管理系统"
+    APP_NAME = "商城后台管理系统"
     DEBUG = True
     BASE_DIR = BASE_DIR
 
@@ -18,13 +18,13 @@ class Settings:
     DB_PORT = 3306
     DB_USER = "root"
     DB_PASSWORD = "123456"
-    DB_NAME = "hongxingshop"
+    DB_NAME = "mall_db"
     DB_CHARSET = "utf8mb4"
     DB_POOL_MIN = 1
     DB_POOL_MAX = 10
 
     # ---- 会话 ----
-    SESSION_SECRET_KEY = "hongxingshop-2f8c4a1e9b7d-session-secret"
+    SESSION_SECRET_KEY = "mall_db-2f8c4a1e9b7d-session-secret"
     SESSION_MAX_AGE = 7200
     SESSION_COOKIE_NAME = "hxsession"
     SESSION_COOKIE_HTTPS_ONLY = False

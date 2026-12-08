@@ -1,4 +1,4 @@
-"""红星商城后台管理系统应用入口。"""
+"""商城后台管理系统应用入口。"""
 from fastapi import FastAPI
 from fastapi.requests import Request
 from fastapi.staticfiles import StaticFiles

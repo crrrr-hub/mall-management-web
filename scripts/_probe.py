@@ -1,11 +1,11 @@
 import pymysql
 
 c = pymysql.connect(host="127.0.0.1", user="root", password="123456",
-                    database="hongxingshop", charset="utf8mb4")
+                    database="mall_db", charset="utf8mb4")
 cur = c.cursor()
 cur.execute(
     "SELECT TABLE_NAME,COLUMN_NAME,CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE "
-    "WHERE TABLE_SCHEMA='hongxingshop' AND REFERENCED_TABLE_NAME='goods'"
+    "WHERE TABLE_SCHEMA='mall_db' AND REFERENCED_TABLE_NAME='goods'"
 )
 print("FK-ref-goods:", cur.fetchall())
 cur.execute("SELECT id,title FROM category WHERE module_id=0 AND status=1 ORDER BY sort,id")

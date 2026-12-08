@@ -6,7 +6,7 @@ BASE = "http://127.0.0.1:8000"
 BAD = []
 
 c = pymysql.connect(host="127.0.0.1", port=3306, user="root", password="123456",
-                    database="hongxingshop", charset="utf8mb4")
+                    database="mall_db", charset="utf8mb4")
 cur = c.cursor()
 cur.execute("SELECT id FROM goods WHERE is_delete=0 AND status=1 ORDER BY id")
 good_ids = [r[0] for r in cur.fetchall()]

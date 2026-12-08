@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}红星商城{% endblock %}</title>
+  <title>{% block title %}商城{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/mall.css?v=1">
 </head>
 <body data-page="{% block body_page %}{% endblock %}">
   <!-- 顶部通栏 -->
   <div class="topbar">
     <div class="container topbar-in">
-      <span>红星商城 · 正品保障 · 极速发货</span>
+      <span>商城 · 正品保障 · 极速发货</span>
       <div id="top-user"></div>
     </div>
   </div>
@@ -18,7 +18,7 @@
   <!-- 主头部 -->
   <header class="site-header container">
     <a class="logo" href="/mall">
-      <span class="logo-mark">星</span>红星商城
+      <span class="logo-mark">星</span>商城
     </a>
     <form class="search" action="/mall/list" method="get">
       <input type="text" name="kw" placeholder="搜索商品，如：小米 17" value="{{ kw|default('') }}">
@@ -54,7 +54,7 @@
   <!-- 页脚 -->
   <footer class="site-footer">
     <div class="container footer-in">
-      <div><b>红星商城</b> · 小米生态优选商城(演示前台)</div>
+      <div><b>商城</b> · 小米生态优选商城(演示前台)</div>
       <div><a href="/mall">首页</a> · <a href="/mall/list">全部商品</a> · <a href="/mall/cart">购物车</a> · <a href="/mall/orders">我的订单</a></div>
     </div>
   </footer>

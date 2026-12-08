@@ -1,8 +1,8 @@
--- 红星商城后台管理系统数据库初始化脚本（hongxingshop）
+-- 商城后台管理系统数据库初始化脚本（mall_db）
 -- 字符集 utf8mb4；本脚本为幂等设计（建库+建表+种子数据）。
 
-CREATE DATABASE IF NOT EXISTS `hongxingshop` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `hongxingshop`;
+CREATE DATABASE IF NOT EXISTS `mall_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `mall_db`;
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

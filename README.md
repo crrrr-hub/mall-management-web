@@ -1,4 +1,4 @@
-# 商城后台管理系统（hongxingshop）
+# 商城后台管理系统
 
 为“小米商城”风格前台提供完整后台能力的服务端渲染（SSR）管理系统，
 覆盖商品 / 分类 / 订单 / 轮播图 / 用户 / 优惠券 / 评价 / 统计等业务，
@@ -35,7 +35,7 @@ pip install -r requirements.txt
 python scripts/init_db.py            # 幂等初始化（建库+建表+种子数据）
 python scripts/init_db.py --reset    # 丢弃并重建
 ```
-默认连接：`127.0.0.1:3306`，用户 `root`，密码 `123456`，库名 `hongxingshop`。
+默认连接：`127.0.0.1:3306`，用户 `root`，密码 `123456`，库名 `mall_db`。
 如需修改，编辑 `app/core/config.py` 中的 `Settings`。
 
 ### 3. 启动服务

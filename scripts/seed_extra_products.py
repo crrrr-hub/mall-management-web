@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 IMG_DIR = ROOT / "app" / "static" / "img" / "products"
 IMG_DIR.mkdir(parents=True, exist_ok=True)
 
-DB = dict(host="127.0.0.1", port=3306, user="root", password="123456", database="hongxingshop", charset="utf8mb4")
+DB = dict(host="127.0.0.1", port=3306, user="root", password="123456", database="mall_db", charset="utf8mb4")
 
 # 新分类（父分类：1 手机数码 / 2 家用电器）
 CATEGORIES = [

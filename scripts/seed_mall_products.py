@@ -89,7 +89,7 @@ def content_of(title, tag):
     now = time.strftime("%Y年%m月")
     return (
         f"「{title}」{tag}。\n"
-        f"{now} 上市，红星商城官方自营渠道发售，全国联保，支持 7 天无理由退换。\n"
+        f"{now} 上市，商城官方自营渠道发售，全国联保，支持 7 天无理由退换。\n"
         f"本页面商品图与规格参数为教学演示数据，仅供参考，请以实物为准。"
     )
 
@@ -104,7 +104,7 @@ def params_of(title):
 
 def main():
     conn = pymysql.connect(host="127.0.0.1", port=3306, user="root", password="123456",
-                           database="hongxingshop", charset="utf8mb4")
+                           database="mall_db", charset="utf8mb4")
     cur = conn.cursor()
     try:
         # 1. 校验图片
